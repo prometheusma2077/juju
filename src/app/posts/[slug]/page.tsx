@@ -13,10 +13,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   try {
-    const post = await getPostWithHtml(params.slug);
+    const { slug } = await params;
+    const post = await getPostWithHtml(slug);
     return {
       title: post.title,
       description: post.summary,
@@ -31,17 +32,18 @@ export async function generateMetadata({
 export default async function PostPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
+  const { slug } = await params;
   let post;
   try {
-    post = await getPostWithHtml(params.slug);
+    post = await getPostWithHtml(slug);
   } catch (error) {
     notFound();
   }
 
   const allPosts = await getAllPosts();
-  const postIndex = allPosts.findIndex((p) => p.slug === params.slug);
+  const postIndex = allPosts.findIndex((p) => p.slug === slug);
   const previousPost = postIndex > 0 ? allPosts[postIndex - 1] : null;
   const nextPost = postIndex < allPosts.length - 1 ? allPosts[postIndex + 1] : null;
 
