@@ -6,12 +6,21 @@ import { PostMetadata, PostWithContent } from './types';
 
 const postsDirectory = path.join(process.cwd(), 'posts');
 
+function getPostsDir(): string {
+  const dir = path.join(process.cwd(), 'posts');
+  if (!fs.existsSync(dir)) {
+    console.warn(`Posts directory not found at ${dir}`);
+  }
+  return dir;
+}
+
 export function getPostSlugs(): string[] {
-  if (!fs.existsSync(postsDirectory)) {
+  const dir = getPostsDir();
+  if (!fs.existsSync(dir)) {
     return [];
   }
 
-  const files = fs.readdirSync(postsDirectory);
+  const files = fs.readdirSync(dir);
   return files
     .filter((file) => file.endsWith('.md'))
     .map((file) => file.replace(/\.md$/, ''));
@@ -19,7 +28,8 @@ export function getPostSlugs(): string[] {
 
 export function getPostBySlug(slug: string): PostWithContent {
   const realSlug = slug.replace(/\.md$/, '');
-  const fullPath = path.join(postsDirectory, `${realSlug}.md`);
+  const dir = getPostsDir();
+  const fullPath = path.join(dir, `${realSlug}.md`);
 
   if (!fs.existsSync(fullPath)) {
     throw new Error(`Post not found: ${slug}`);
